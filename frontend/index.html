@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeAware SLM • Qwen Error Localization & Personalized Feedback</title>
+  <link rel="stylesheet" href="/static/styles.css?v=15" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Animated Tech Background -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar glass">
+    <div class="nav-brand" onclick="navigate('home')">
+      <span class="brand-icon">⚡</span>
+      <span>CodeAware <strong>SLM</strong></span>
+      <span class="badge-qwen">Qwen2.5-Coder</span>
+    </div>
+    <nav class="nav-links" id="navLinks">
+      <button id="navHomeBtn" onclick="navigate('home')">Home</button>
+      <button id="navAboutBtn" onclick="navigate('about')">About</button>
+      <button id="navContactBtn" onclick="navigate('contact')">Contact</button>
+      <button id="navAuthBtn" class="btn-primary-sm" onclick="openAuth('user')">User Login</button>
+      <button id="navAdminLoginBtn" class="btn-outline-sm" onclick="openAuth('admin')">Admin Login</button>
+      <button id="navBrowseBtn" class="hidden" onclick="navigate('browse')">Browse</button>
+      <button id="navHistoryBtn" class="hidden" onclick="navigate('history')">History & Charts</button>
+      <button id="navAdminUsersBtn" class="hidden" onclick="navigate('admin-users')">🛡️ Users &amp; Block</button>
+      <button id="navAdminUsageBtn" class="hidden" onclick="navigate('admin-usage')">🧪 Usage Monitor</button>
+      <button id="navAdminChartsBtn" class="hidden" onclick="navigate('admin-charts')">📊 User Visuals</button>
+      <button id="navAdminLogsBtn" class="hidden" onclick="navigate('admin-logs')">📜 Admin History</button>
+      <button id="navLogoutBtn" class="btn-outline-sm hidden" onclick="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- HOME PAGE -->
+    <section id="view-home" class="view active">
+      <div class="hero glass">
+        <div class="hero-content">
+          <span class="pill">Hugging Face • Qwen2.5-Coder-1.5B-Instruct</span>
+          <h1>Code-Aware Small Language Model for <span class="gradient-text">Error Localization</span> & Personalized Feedback</h1>
+          <p>
+            Automatically detect programming languages, pinpoint exact error lines across all major languages,
+            and receive tailored rectification steps & personalized developer feedback.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="handleGetStarted()">Get Started</button>
+            <button class="btn-outline" onclick="navigate('about')">Learn More</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="code-preview-card">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <pre><code><span class="c-kw">def</span> <span class="c-fn">calculate_total</span>(items):
+  total = <span class="c-num">0</span>
+  <span class="c-kw">for</span> item <span class="c-kw">in</span> items
+    total += item.price <span class="c-err">← Line 3: Missing ':'</span>
+  <span class="c-kw">return</span> total</code></pre>
+            <div class="ai-tip">
+              <strong>Qwen SLM Feedback:</strong> Add <code>:</code> at the end of the <code>for</code> statement.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card glass">
+          <div class="f-icon">🎯</div>
+          <h3>Precise Error Localization</h3>
+          <p>Pinpoints exact line numbers, error types, and severity across Python, JS, TS, Java, C++, Go, Rust & more.</p>
+        </div>
+        <div class="feature-card glass">
+          <div class="f-icon">🧠</div>
+          <h3>Personalized Feedback</h3>
+          <p>Adapts explanations and rectification tips to your skill level (Beginner, Intermediate, Advanced).</p>
+        </div>
+        <div class="feature-card glass">
+          <div class="f-icon">📊</div>
+          <h3>Visual Progress & History</h3>
+          <p>Track every file checked, errors resolved, and how much AI feedback you applied over time.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT PAGE -->
+    <section id="view-about" class="view">
+      <div class="card glass">
+        <h2>About CodeAware SLM</h2>
+        <p class="lead">
+          Built with <strong>Qwen2.5-Coder</strong> from Hugging Face, CodeAware SLM bridges lightweight local/cloud
+          small language models with static analysis to deliver instant, accurate error localization.
+        </p>
+        <div class="about-grid">
+          <div class="about-box">
+            <h4>Supported Languages</h4>
+            <p>Python, JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, PHP, Ruby, Swift, Kotlin, HTML, CSS, SQL.</p>
+          </div>
+          <div class="about-box">
+            <h4>Two-Stage Pipeline</h4>
+            <p>Stage 1 validates your coding file/document & localizes errors. Stage 2 generates rectification & personalized feedback.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT PAGE -->
+    <section id="view-contact" class="view">
+      <div class="card glass">
+        <h2>Contact Us</h2>
+        <p class="lead">Have questions about CodeAware SLM or Qwen model integration? Reach out below.</p>
+        <form class="form-grid" onsubmit="handleContactSubmit(event)">
+          <input type="text" placeholder="Your Name" required />
+          <input type="email" placeholder="Your Email" required />
+          <textarea rows="4" placeholder="Your Message..." required></textarea>
+          <button type="submit" class="btn-primary">Send Message</button>
+        </form>
+        <p id="contactStatus" class="status-msg"></p>
+      </div>
+    </section>
+
+    <!-- AUTH PAGE (SIGNUP & LOGIN) -->
+    <section id="view-auth" class="view">
+      <div class="auth-split glass">
+        <div class="auth-left">
+          <!-- Login Form -->
+          <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+            <h3 id="loginTitle">User Login</h3>
+            <input type="email" id="loginEmail" placeholder="Email Address" required />
+            <input type="password" id="loginPassword" placeholder="Password" required />
+            <button type="submit" class="btn-primary">Login</button>
+            <p id="loginError" class="error-msg"></p>
+            <p id="signupSwitchRow" class="muted" style="text-align:center;">
+              Don't have an account? <a href="#" onclick="switchAuthTab('signup'); return false;" style="color:var(--primary);">Create Account</a>
+            </p>
+          </form>
+
+          <!-- Signup Form -->
+          <form id="signupForm" class="auth-form hidden" onsubmit="handleSignup(event)">
+            <h3>Create Strong Account</h3>
+            <input type="text" id="signupName" placeholder="Full Name" required />
+            <input type="email" id="signupEmail" placeholder="Email Address" required />
+            <select id="signupSkill">
+              <option value="Beginner">Skill Level: Beginner</option>
+              <option value="Intermediate" selected>Skill Level: Intermediate</option>
+              <option value="Advanced">Skill Level: Advanced</option>
+            </select>
+            <input type="password" id="signupPassword" placeholder="Strong Password (8+ chars, A-Z, a-z, 0-9, symbol)" oninput="checkPasswordStrength(this.value)" required />
+            <div class="strength-bar"><div id="strengthFill"></div></div>
+            <small id="strengthText" class="muted">Must include uppercase, lowercase, number &amp; special character.</small>
+            <button type="submit" class="btn-primary">Create Account</button>
+            <p id="signupError" class="error-msg"></p>
+            <p class="muted" style="text-align:center;">
+              Already have an account? <a href="#" onclick="switchAuthTab('login'); return false;" style="color:var(--primary);">Login</a>
+            </p>
+          </form>
+        </div>
+        <div class="auth-right">
+          <div class="auth-visual-overlay">
+            <span class="pill">Qwen2.5-Coder SLM</span>
+            <h3>Your Intelligent Code Companion</h3>
+            <p class="muted">Localize errors across all languages and get personalized feedback in seconds.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED WELCOME PAGE AFTER LOGIN -->
+    <section id="view-welcome" class="view">
+      <div class="welcome-banner glass" style="min-height: 280px; flex-direction: column; justify-content: center; text-align: center; gap: 16px;">
+        <span class="pill" id="userSkillBadge">Intermediate</span>
+        <h2 id="welcomeUserTitle" style="font-size: 2.4rem;">Welcome, User!</h2>
+        <p style="max-width: 560px; color: var(--muted);">
+          Your CodeAware SLM workspace is ready. Detect programming languages, localize errors, and get personalized feedback powered by Qwen2.5-Coder.
+        </p>
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+          <button class="btn-primary" onclick="navigate('browse')">📁 Open My Workspace →</button>
+          <button class="btn-outline" onclick="navigate('history')">📊 View History &amp; Charts</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY WORKSPACE / BROWSE OPTIONS PAGE -->
+    <section id="view-browse" class="view">
+      <div class="workspace-layout">
+        <aside class="workspace-sidebar glass">
+          <h3>📁 My Workspace</h3>
+          <p class="muted">Choose an input mode</p>
+          <div class="ws-menu">
+            <button id="wsTabFile" class="ws-btn active" onclick="switchBrowseMode('file')">📄 Code File / Paste</button>
+            <button id="wsTabFolder" class="ws-btn" onclick="switchBrowseMode('folder')">📁 Project Folder</button>
+            <button id="wsTabDoc" class="ws-btn" onclick="switchBrowseMode('doc')">📑 Browse Docs</button>
+            <button class="ws-btn" onclick="navigate('history')">📊 History &amp; Charts</button>
+            <button class="ws-btn" onclick="logout()">🚪 Logout</button>
+          </div>
+          <div class="ws-info">
+            <small class="muted">Active Model</small>
+            <strong>Qwen2.5-Coder-1.5B</strong>
+          </div>
+        </aside>
+
+        <div class="browse-single">
+          <!-- Mode 1: Browse Text / Code File or Paste -->
+          <div id="browseMode-file" class="card glass">
+            <h3>Browse Text / Code File</h3>
+            <p class="muted">Upload a source file (<code>.py, .js, .ts, .java, .cpp, .go, .rs, .r</code>) or paste code directly.</p>
+            <input type="file" id="codeFileInput" accept=".py,.js,.jsx,.ts,.tsx,.java,.cpp,.c,.cs,.go,.rs,.php,.rb,.swift,.kt,.html,.css,.sql,.r,.txt" />
+            <div class="divider">OR PASTE CODE</div>
+            <input type="text" id="pasteFilename" placeholder="Filename (e.g., app.py, index.js)" value="snippet.py" />
+            <textarea id="pasteCodeArea" rows="7" placeholder="Paste your code here..."></textarea>
+            <button class="btn-primary" onclick="analyzeTextOrCodeFile()">Analyze &amp; Localize Errors →</button>
+          </div>
+
+          <!-- Mode 2: Browse Project Folder -->
+          <div id="browseMode-folder" class="card glass hidden">
+            <h3>Browse Project Folder</h3>
+            <p class="muted">Select a project folder. We will scan and analyze the coding files inside it.</p>
+            <div class="drop-zone" onclick="document.getElementById('folderInput').click()">
+              <p>📁 Click to select a Project Folder</p>
+              <span id="folderStatusText" class="muted">No folder selected</span>
+            </div>
+            <input type="file" id="folderInput" class="hidden" webkitdirectory directory multiple onchange="updateFolderStatus(this)" />
+            <button class="btn-primary" onclick="analyzeTextOrCodeFile()">Scan Folder &amp; Localize Errors →</button>
+          </div>
+
+          <!-- Mode 3: Browse Docs -->
+          <div id="browseMode-doc" class="card glass hidden">
+            <h3>Browse Docs</h3>
+            <p class="muted">Upload a document (<code>.txt, .md, .pdf, .docx</code>). We will verify if it contains valid programming code.</p>
+            <div class="drop-zone" onclick="document.getElementById('docFileInput').click()">
+              <p>📄 Click to select a Document (.txt, .md, .pdf, .docx)</p>
+              <span id="docFileName" class="muted">No document selected</span>
+            </div>
+            <input type="file" id="docFileInput" class="hidden" accept=".txt,.md,.pdf,.doc,.docx" onchange="updateDocName(this)" />
+            <button class="btn-primary" onclick="analyzeDocFile()">Validate Doc &amp; Localize Errors →</button>
+          </div>
+        </div>
+      </div>
+      <p id="browseError" class="error-msg center"></p>
+    </section>
+
+    <!-- ERROR LOCALIZATION PAGE -->
+    <section id="view-localize" class="view">
+      <div class="card glass">
+        <div class="page-header">
+          <div>
+            <h2>Step 1: Error Localization</h2>
+            <p class="muted" id="localizeMeta"></p>
+          </div>
+          <div class="badges">
+            <span class="pill" id="detectedLangBadge">Language: -</span>
+            <span class="badge-qwen" id="modelUsedBadge">Qwen2.5-Coder</span>
+          </div>
+        </div>
+
+        <div class="localize-layout">
+          <div class="code-viewer" id="localizedCodeViewer"></div>
+          <div class="errors-panel">
+            <h3>Localized Issues</h3>
+            <div id="localizedErrorsList"></div>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <button class="btn-outline" onclick="navigate('browse')">← Back to Browse</button>
+          <button class="btn-primary" onclick="navigate('rectify')">View Rectification & Personalized Feedback →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECTIFICATION & PERSONALIZED FEEDBACK PAGE -->
+    <section id="view-rectify" class="view">
+      <div class="card glass">
+        <div class="page-header">
+          <div>
+            <h2>Step 2: Error Rectification & Personalized Feedback</h2>
+            <p class="muted">Actionable fixes and tailored guidance from Qwen SLM.</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button id="markUsefulBtn" class="btn-success" onclick="markFeedbackStatus('useful')">👍 Useful</button>
+            <button id="markNotUsefulBtn" class="btn-outline" style="border-color: #ef4444 !important; color: #fca5a5;" onclick="markFeedbackStatus('not_useful')">👎 Not Useful</button>
+          </div>
+        </div>
+
+        <div class="feedback-highlight">
+          <h4>Personalized Feedback</h4>
+          <p id="personalizedFeedbackText"></p>
+        </div>
+
+        <h3>How to Rectify & Suggestions</h3>
+        <div id="rectificationsList" class="rect-list"></div>
+
+        <div class="page-footer">
+          <button class="btn-outline" onclick="navigate('localize')">← Back to Localization</button>
+          <button class="btn-primary" onclick="navigate('history')">View History & Visual Dashboard →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY & VISUAL REPRESENTATION PAGE -->
+    <section id="view-history" class="view">
+      <div class="card glass">
+        <h2>User History & Visual Feedback Analytics</h2>
+        <p class="muted">Overview of all files checked, errors localized, and personalized feedback applied.</p>
+
+        <div class="stats-row">
+          <div class="stat-box"><span>Total Checks</span><strong id="statChecks">0</strong></div>
+          <div class="stat-box"><span>Errors Localized</span><strong id="statErrors">0</strong></div>
+          <div class="stat-box"><span>👍 Useful</span><strong id="statUsed">0</strong></div>
+          <div class="stat-box"><span>👎 Not Useful</span><strong id="statNotUseful">0</strong></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h4>Checks by Programming Language</h4>
+            <canvas id="languageChart"></canvas>
+          </div>
+          <div class="chart-card" style="display:flex; flex-direction:column; justify-content:center; gap:12px;">
+            <h4>Progress Summary</h4>
+            <p id="userProgressSummary" class="muted" style="line-height:1.6;">
+              Upload code files, project folders, or documents in My Workspace to see your error localization and feedback insights here.
+            </p>
+          </div>
+        </div>
+
+        <h3>Analysis History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Language</th>
+                <th>Errors</th>
+                <th>Feedback Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PAGE 1: USER & LOGIN STATUS MONITOR + BLOCK/UNBLOCK -->
+    <section id="view-admin-users" class="view">
+      <div class="card glass">
+        <h2>🛡️ Admin: User &amp; Login Status Monitor</h2>
+        <p class="muted">Monitor user login status, failed attempts, and block/unblock unauthorized accounts.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Failed Attempts</th>
+                <th>Last Login</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PAGE 2: TESTCASE & APPLICATION USAGE MONITOR -->
+    <section id="view-admin-usage" class="view">
+      <div class="card glass">
+        <h2>🧪 Admin: Testcase &amp; Usage Monitor</h2>
+        <p class="muted">Track how many testcases/files each user solved and how much feedback they used.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Testcases Checked</th>
+                <th>Errors Localized</th>
+                <th>Feedback Used</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsageBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PAGE 3: VISUAL REPRESENTATION (ACTIVE / INACTIVE / BLOCKED) -->
+    <section id="view-admin-charts" class="view">
+      <div class="card glass">
+        <h2>📊 Admin: User Status Visual Representation</h2>
+        <p class="muted">Live breakdown of Active, Inactive, and Blocked user accounts.</p>
+        <div class="stats-row">
+          <div class="stat-box"><span>Total Users</span><strong id="admTotalUsers">0</strong></div>
+          <div class="stat-box"><span>🟢 Active</span><strong id="admActiveUsers">0</strong></div>
+          <div class="stat-box"><span>🟡 Inactive</span><strong id="admInactiveUsers">0</strong></div>
+          <div class="stat-box"><span>🔴 Blocked</span><strong id="admBlockedUsers">0</strong></div>
+        </div>
+        <div class="chart-card">
+          <h4>User Status Bar Graph</h4>
+          <canvas id="adminBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PAGE 4: ADMIN HISTORY / SECURITY AUDIT LOG -->
+    <section id="view-admin-logs" class="view">
+      <div class="card glass">
+        <h2>📜 Admin History &amp; Security Audit Log</h2>
+        <p class="muted">Saved log of all login successes, failed/unauthorized attempts, and admin block/unblock actions.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Details</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="adminLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING AI CHATBOT WIDGET (USERS) -->
+  <div id="chatbotWidget" class="chatbot-widget hidden">
+    <button class="chatbot-toggle btn-primary" onclick="toggleChatbot()">🤖 Ask Qwen AI</button>
+    <div id="chatbotWindow" class="chatbot-window glass hidden">
+      <div class="chatbot-header">
+        <span>🤖 CodeAware Qwen Assistant</span>
+        <button onclick="toggleChatbot()" style="background:none;border:none;color:var(--text);cursor:pointer;font-size:1.1rem;">✕</button>
+      </div>
+      <div id="chatbotMessages" class="chatbot-messages">
+        <div class="chat-msg bot">👋 Hi! Ask me anything about coding errors, suggestions, or best practices! 💡</div>
+      </div>
+      <form class="chatbot-input" onsubmit="sendChatMessage(event)">
+        <input type="text" id="chatInput" placeholder="Ask a question..." required />
+        <button type="submit" class="btn-primary-sm">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>
